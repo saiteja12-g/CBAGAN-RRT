@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CBAGAN-RRT · Sai Teja Gilukara</title><meta name="description" content="A self-attention GAN predicts where a path is likely to be, so RRT samples there instead of everywhere."><style>
+:root{--bg:#0b1020;--panel:#141b33;--line:#2a3560;--text:#e8ecf4;--mut:#8b95b5;--acc:#7aa2ff;--acc2:#ffc857}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+a{color:var(--acc)}.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+.bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden}.blob{position:absolute;width:520px;height:520px;border-radius:50%;filter:blur(90px);opacity:.35;animation:float 18s ease-in-out infinite}
+.b1{background:var(--acc);top:-160px;left:-120px}.b2{background:var(--acc2);bottom:-200px;right:-140px;animation-delay:-9s}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(60px,40px) scale(1.12)}}
+header{padding:56px 0 18px}.back{font-size:14px;color:var(--mut);text-decoration:none}.back:hover{color:var(--text)}
+.cat{display:inline-block;margin-top:20px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);opacity:0;animation:rise .7s .1s forwards}
+h1{font-size:clamp(30px,5vw,50px);line-height:1.1;margin:10px 0 14px;background:linear-gradient(90deg,var(--text),var(--acc) 60%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;animation:rise .8s .25s forwards}
+#tag{font-size:clamp(16px,2.2vw,20px);color:#c9d0e6;min-height:3.2em;max-width:760px}#tag::after{content:'▍';color:var(--acc);animation:blink 1s steps(1) infinite}#tag.done::after{content:''}
+@keyframes blink{50%{opacity:0}}@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;opacity:0;animation:rise .7s .6s forwards}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font:600 14px inherit;font-family:inherit;text-decoration:none;cursor:pointer;transition:.2s}
+.btn:hover{border-color:var(--acc);transform:translateY(-1px)}.btn.primary{background:var(--acc);color:#0b1020;border-color:var(--acc)}
+section{padding:30px 0}h2{font-size:22px;margin:0 0 14px}.sub{color:var(--mut);margin:-8px 0 16px;font-size:14px}
+.stage{background:linear-gradient(180deg,#0f1630,#0b1020);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#scene{width:100%;display:block;border-radius:12px}
+.ctrls{display:flex;gap:10px;justify-content:flex-end;margin-top:10px}
+#pipe{display:flex;align-items:center;gap:0;overflow-x:auto;padding:8px 2px 14px;scrollbar-width:thin}
+.node{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;width:112px;background:none;border:0;color:var(--mut);cursor:pointer;font-family:inherit;padding:0}
+.num{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);background:var(--panel);font-weight:700;transition:.35s}
+.nt{font-size:12.5px;line-height:1.25;text-align:center;transition:.35s}
+.node.done .num{border-color:var(--acc);color:var(--acc)}.node.active .num{background:var(--acc);border-color:var(--acc);color:#0b1020;transform:scale(1.15);box-shadow:0 0 0 8px color-mix(in srgb,var(--acc) 22%,transparent),0 0 30px var(--acc)}
+.node.active .nt{color:var(--text);font-weight:600}
+.link{flex:1 0 26px;height:3px;background:var(--line);position:relative;margin-bottom:28px;border-radius:2px;overflow:hidden}
+.link.lit{background:color-mix(in srgb,var(--acc) 55%,var(--line))}.pk{position:absolute;top:-3px;left:-20%;width:20%;height:9px;border-radius:5px;background:linear-gradient(90deg,transparent,var(--acc2),#fff);opacity:0}
+.link.flow .pk{animation:pk .9s ease-out}@keyframes pk{0%{left:-20%;opacity:1}100%{left:100%;opacity:1}}
+.progress{height:3px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:14px}#bar{height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .6s}
+#detail{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:14px;padding:16px 20px;min-height:118px}
+#detail.in{animation:rise .5s}#detail h3{margin:2px 0 6px;font-size:19px}#detail p{margin:0;color:#c9d0e6}.kicker{font-size:12px;color:var(--acc);letter-spacing:.08em;text-transform:uppercase}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}.stat b{font-size:30px;display:block;color:var(--acc)}.stat span{color:var(--mut);font-size:13.5px}
+.chips{display:flex;flex-wrap:wrap;gap:9px}.chip{padding:6px 13px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:13.5px;transition:.25s}
+.chip:hover{border-color:var(--acc);color:var(--acc);transform:translateY(-2px)}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}.reveal.show{opacity:1;transform:none}
+.reveal.show .chip{animation:rise .5s both}
+pre{background:#080c1a;border:1px solid var(--line);border-radius:14px;padding:16px;overflow:auto;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#cfe3ff}
+footer{padding:40px 0 60px;color:var(--mut);font-size:13px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.cat,h1,.btns,.reveal{opacity:1;transform:none}}
+</style></head>
+<body><div class="bgfx"><div class="blob b1"></div><div class="blob b2"></div></div>
+<div class="wrap">
+<header><a class="back" href="https://github.com/saiteja12-g">← More projects by Sai Teja</a><br><span class="cat">Deep learning · Path planning</span><h1>CBAGAN-RRT</h1>
+<p id="tag" data-text="A self-attention GAN predicts where a path is likely to be, so RRT samples there instead of everywhere."></p>
+<div class="btns"><a class="btn primary" href="https://github.com/saiteja12-g/CBAGAN-RRT">View code on GitHub</a><a class="btn" href="#how">How it works ↓</a></div></header>
+<section><div class="stage"><canvas id="scene" role="img" aria-label="Animated walkthrough of CBAGAN-RRT"></canvas>
+<div class="ctrls"><button class="btn" id="play" aria-pressed="false">❚❚  Pause</button><button class="btn" id="replay">↺  Replay</button></div></div></section>
+<section id="how"><h2>How it works</h2><p class="sub">Steps play automatically. Tap any step to jump to it.</p>
+<div id="pipe"></div><div class="progress"><div id="bar"></div></div><div id="detail"></div></section>
+<section class="reveal"><h2>At a glance</h2><div class="stats"><div class="stat"><b><span data-count="3">3</span></b><span>evaluation metrics: IoU, Dice, FID</span></div><div class="stat"><b><span data-count="2">2</span></b><span>baselines: RRT, RRT*</span></div></div></section>
+<section class="reveal"><h2>Stack</h2><div class="chips"><span class="chip" style="animation-delay:0ms">Python</span><span class="chip" style="animation-delay:60ms">PyTorch</span><span class="chip" style="animation-delay:120ms">GANs (SAGAN)</span><span class="chip" style="animation-delay:180ms">RRT / RRT*</span><span class="chip" style="animation-delay:240ms">NumPy</span></div></section>
+<section class="reveal"><h2>Run it</h2><pre>pip install -r requirements.txt
+python train_sagan.py
+python test_sagan.py
+cd pathgan/models/rrt &amp;&amp; python cbagan_rrt.py</pre></section>
+<footer>Built by Sai Teja Gilukara, ML Engineer · <a href="https://github.com/saiteja12-g">github.com/saiteja12-g</a></footer>
+</div>
+<script>const ACCENT="#7aa2ff",ACCENT2="#ffc857";const STEPS=[{"t": "Map in", "d": "The map with start and goal is the input image."}, {"t": "Generator predicts", "d": "A self-attention GAN (SAGAN) outputs a mask of the promising region."}, {"t": "Adversarial training", "d": "A discriminator pushes masks toward realistic paths during training."}, {"t": "Biased sampling", "d": "RRT draws most samples from inside the mask instead of the whole map."}, {"t": "Evaluate", "d": "Masks are scored with IoU, Dice and FID; planning is compared with plain RRT and RRT*."}];</script>
+<script>const SCENE=(function(){
+  const PW=296,PH=320,OX=[16,328],OY=56;
+  const OBS=[[70,90,26,230],[150,0,26,232],[226,100,26,220]];
+  const S={x:24,y:296},G={x:272,y:26};
+  const PATH=[[24,296],[38,44],[123,44],[123,286],[201,286],[201,64],[272,26]];
+  let A,B,tt,hold;
+  function hitPt(x,y){if(x<4||y<4||x>PW-4||y>PH-4)return true;for(const o of OBS)if(x>o[0]-3&&x<o[0]+o[2]+3&&y>o[1]-3&&y<o[1]+o[3]+3)return true;return false;}
+  function free(a,b){const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/3);for(let i=0;i<=n;i++){const t=i/n;if(hitPt(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t))return false;}return true;}
+  function maskSample(){const segs=PATH.length-1,k=Math.floor(Math.random()*segs),u=Math.random(),p=PATH[k],q=PATH[k+1];
+    const g=()=>{let s=0;for(let i=0;i<3;i++)s+=Math.random()-.5;return s*2;};return {x:p[0]+(q[0]-p[0])*u+g()*12,y:p[1]+(q[1]-p[1])*u+g()*12};}
+  function mk(useMask){return {nodes:[{x:S.x,y:S.y,p:-1}],it:0,done:false,path:null,mask:useMask};}
+  function step(R){if(R.done)return;R.it++;let s;
+    if(Math.random()<.06)s={x:G.x,y:G.y};else if(R.mask&&Math.random()<.85)s=maskSample();else s={x:Math.random()*PW,y:Math.random()*PH};
+    let bi=0,bd=1e9;R.nodes.forEach((n,i)=>{const d=(n.x-s.x)**2+(n.y-s.y)**2;if(d<bd){bd=d;bi=i;}});
+    const n=R.nodes[bi],d=Math.sqrt(bd);if(d<1)return;const st=Math.min(13,d),nw={x:n.x+(s.x-n.x)/d*st,y:n.y+(s.y-n.y)/d*st,p:bi};
+    if(hitPt(nw.x,nw.y)||!free(n,nw))return;R.nodes.push(nw);
+    if(Math.hypot(nw.x-G.x,nw.y-G.y)<14&&free(nw,G)){R.done=true;const path=[G];let k=R.nodes.length-1;while(k>=0){path.push(R.nodes[k]);k=R.nodes[k].p;}R.path=path;}
+    if(R.it>4000)R.done=true;}
+  function init(){A=mk(false);B=mk(true);tt=0;hold=0;}
+  function panel(ctx,R,ox,title,maskP){
+    H.text(ctx,title,ox+PW/2,30,14,R.mask?H.C.acc:H.C.text,'center',600);
+    ctx.save();ctx.translate(ox,OY);H.rr(ctx,0,0,PW,PH,12,'#0f1530',H.C.line);
+    if(R.mask&&maskP>0){ctx.save();ctx.globalAlpha=.55;ctx.strokeStyle='rgba(122,162,255,.35)';ctx.lineWidth=40;ctx.lineJoin='round';ctx.lineCap='round';
+      ctx.beginPath();const segs=PATH.length-1,tot=maskP*segs;ctx.moveTo(PATH[0][0],PATH[0][1]);for(let i=1;i<=segs;i++){const f=Math.min(1,Math.max(0,tot-(i-1)));if(f<=0)break;const p=PATH[i-1],q=PATH[i];ctx.lineTo(p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f);}ctx.stroke();ctx.restore();}
+    ctx.fillStyle='#39456e';OBS.forEach(o=>{ctx.beginPath();ctx.roundRect(o[0],o[1],o[2],o[3],4);ctx.fill();});
+    ctx.strokeStyle=R.mask?'rgba(122,162,255,.55)':'rgba(200,205,225,.38)';ctx.lineWidth=1;ctx.beginPath();
+    for(let i=1;i<R.nodes.length;i++){const n=R.nodes[i],p=R.nodes[n.p];ctx.moveTo(p.x,p.y);ctx.lineTo(n.x,n.y);}ctx.stroke();
+    if(R.path){ctx.strokeStyle=H.C.ok;ctx.lineWidth=3.5;ctx.lineJoin='round';ctx.beginPath();R.path.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();}
+    H.glow(ctx,S.x,S.y,18,H.C.acc2,.8);H.dot(ctx,S.x,S.y,6,H.C.acc2);H.glow(ctx,G.x,G.y,18,H.C.ok,.8);H.dot(ctx,G.x,G.y,6,H.C.ok);
+    ctx.restore();
+    const lab=R.path?`path found · ${R.it} iterations · ${R.nodes.length} nodes`:(R.done?`stopped at ${R.it} iterations`:`${R.it} iterations`);
+    H.text(ctx,lab,ox+PW/2,OY+PH+20,12.5,R.path?H.C.ok:H.C.mut);
+  }
+  function draw(ctx,T,dt){
+    if(!A)init();tt+=dt||0;const maskP=H.clamp((tt-.3)/1.8);
+    if(dt){if(tt>2.3&&!(A.done&&B.done)){for(let i=0;i<5;i++){step(A);step(B);}}
+      if(A.done&&B.done){hold+=dt;if(hold>3.2)init();}}
+    else if(dt===undefined&&!A.done){for(let i=0;i<6000&&!(A.done&&B.done);i++){step(A);step(B);}tt=3;}
+    panel(ctx,A,OX[0],'Plain RRT (uniform sampling)',0);
+    panel(ctx,B,OX[1],'CBAGAN-RRT (sample inside GAN mask)',maskP);
+    if(tt<2.4)H.text(ctx,'Self-attention GAN predicts the promising region…',OX[1]+PW/2,OY+PH/2,12,H.C.acc,'center',600);
+    H.text(ctx,'Live simulation in your browser. The mask is a hand-drawn stand-in for the GAN output; results vary each run.',320,412,10.5,H.C.mut);
+  }
+  return {init,draw,still:3};
+})();
+</script>
+<script>(function(){
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();};}
+
+// ---------- shared drawing helpers (exported for scenes) ----------
+const H = window.H = {
+  clamp:(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),
+  lerp:(a,b,t)=>a+(b-a)*t,
+  ease:t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,
+  pop:t=>{t=Math.max(0,Math.min(1,t));const c=1.7;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2);},
+  seg:(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a))),
+  C:{bg:'#0b1020',panel:'#141b33',panel2:'#1b2444',line:'#2a3560',text:'#e8ecf4',mut:'#8b95b5',acc:ACCENT,acc2:ACCENT2,ok:'#3ddc97',bad:'#ff6b6b',warn:'#ffc857'},
+  rr(ctx,x,y,w,h,r,fill,stroke,lw=1.5){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}},
+  text(ctx,t,x,y,size=15,color=H.C.text,align='center',weight=500){ctx.font=`${weight} ${size}px Inter,system-ui,-apple-system,Segoe UI,sans-serif`;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(t,x,y);},
+  wrap(ctx,t,x,y,maxW,lh,size=14,color=H.C.text,align='left',weight=400){ctx.font=`${weight} ${size}px Inter,system-ui,-apple-system,Segoe UI,sans-serif`;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='top';const words=t.split(' ');let line='',yy=y;for(const w of words){const test=line?line+' '+w:w;if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line,x,yy);line=w;yy+=lh;}else line=test;}if(line)ctx.fillText(line,x,yy);return yy+lh;},
+  glow(ctx,x,y,r,color,a=1){r=Math.max(0.01,r||0);const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'transparent');ctx.globalAlpha=a;ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;},
+  dot(ctx,x,y,r,color){r=Math.max(0,r||0);ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();},
+  line(ctx,x1,y1,x2,y2,color,lw=2,p=1){ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(H.lerp(x1,x2,p),H.lerp(y1,y2,p));ctx.stroke();},
+  typed:(s,p)=>s.slice(0,Math.floor(s.length*Math.max(0,Math.min(1,p))))
+};
+
+// ---------- hero typing ----------
+function typeInto(el,txt,ms){if(RM){el.textContent=txt;return;}let i=0;el.textContent='';const id=setInterval(()=>{el.textContent=txt.slice(0,++i);if(i>=txt.length){clearInterval(id);el.classList.add('done');}},ms);}
+window.addEventListener('DOMContentLoaded',()=>{
+  typeInto($('#tag'),$('#tag').dataset.text,16);
+
+  // ---------- pipeline ----------
+  const pipe=$('#pipe'), detail=$('#detail');
+  STEPS.forEach((s,i)=>{
+    if(i) pipe.insertAdjacentHTML('beforeend','<div class="link"><span class="pk"></span></div>');
+    pipe.insertAdjacentHTML('beforeend',`<button class="node" data-i="${i}"><span class="num">${i+1}</span><span class="nt">${s.t}</span></button>`);
+  });
+  const nodes=$$('.node'), links=$$('.link');
+  let cur=-1, playing=!RM, timer=null;
+  function setStep(i){
+    cur=i;
+    nodes.forEach((n,j)=>{n.classList.toggle('active',j===i);n.classList.toggle('done',j<i);});
+    links.forEach((l,j)=>{l.classList.toggle('lit',j<i);l.classList.remove('flow');if(j===i-1){void l.offsetWidth;l.classList.add('flow');}});
+    detail.classList.remove('in');void detail.offsetWidth;
+    detail.innerHTML=`<div class="kicker">Step ${i+1} of ${STEPS.length}</div><h3>${STEPS[i].t}</h3><p>${STEPS[i].d}</p>`;
+    detail.classList.add('in');
+    $('#bar').style.width=((i+1)/STEPS.length*100)+'%';
+  }
+  function startTimer(){clearInterval(timer);if(playing)timer=setInterval(()=>setStep((cur+1)%STEPS.length),3400);}
+  nodes.forEach(n=>n.addEventListener('click',()=>{setStep(+n.dataset.i);startTimer();}));
+  setStep(0);startTimer();
+
+  // ---------- scene canvas ----------
+  const cv=$('#scene'), ctx=cv.getContext('2d'); const VW=640, VH=420;
+  let scale=1, T=RM?(SCENE.still||8):0, last=performance.now(), visible=true;
+  function resize(){const w=cv.clientWidth, dpr=window.devicePixelRatio||1;scale=w/VW;cv.width=Math.round(w*dpr);cv.height=Math.round(w*VH/VW*dpr);cv.style.height=(w*VH/VW)+'px';ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0);draw(RM?undefined:0);}
+  function draw(dt){ctx.save();ctx.clearRect(0,0,VW,VH);try{SCENE.draw(ctx,T,dt);}catch(e){if(!draw._w){draw._w=1;console.warn('scene frame skipped',e);}}ctx.restore();ctx.globalAlpha=1;}
+  new IntersectionObserver(es=>{visible=es[0].isIntersecting;},{threshold:.05}).observe(cv);
+  function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(playing&&visible){T+=dt;draw(dt);}requestAnimationFrame(frame);}
+  if(SCENE.init)SCENE.init();
+  window.addEventListener('resize',resize);resize();requestAnimationFrame(frame);
+
+  const pb=$('#play');
+  function setPlay(p){playing=p;pb.textContent=p?'❚❚  Pause':'▶  Play';pb.setAttribute('aria-pressed',!p);startTimer();}
+  pb.addEventListener('click',()=>setPlay(!playing));
+  $('#replay').addEventListener('click',()=>{T=0;if(SCENE.init)SCENE.init();setStep(0);setPlay(true);});
+  setPlay(playing);
+
+  // ---------- reveal on scroll + counters ----------
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');
+      e.target.querySelectorAll('[data-count]').forEach(c=>{const end=+c.dataset.count;if(RM){c.textContent=end.toLocaleString();return;}let t0=null;const step=ts=>{t0=t0||ts;const p=Math.min(1,(ts-t0)/1300);c.textContent=Math.round(end*H.ease(p)).toLocaleString();if(p<1)requestAnimationFrame(step);};requestAnimationFrame(step);});
+      io.unobserve(e.target);}}),{threshold:.2});
+  $$('.reveal').forEach(el=>io.observe(el));
+});
+})();
+</script>
+</body></html>
