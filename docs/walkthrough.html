@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CBAGAN-RRT · Sai Teja Gilukara</title><meta name="description" content="A self-attention GAN predicts where a path is likely to be, so RRT samples there instead of everywhere."><style>
+<title>CBAGAN-RRT · Sai Teja Gilukara</title><meta name="description" content="A lightweight GAN with convolutional block attention (CBAM) predicts where a path is likely to be, so RRT samples there instead of everywhere."><style>
 :root{--bg:#0b1020;--panel:#141b33;--line:#2a3560;--text:#e8ecf4;--mut:#8b95b5;--acc:#7aa2ff;--acc2:#ffc857}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
 a{color:var(--acc)}.wrap{max-width:980px;margin:0 auto;padding:0 20px}
@@ -44,21 +44,21 @@ footer{padding:40px 0 60px;color:var(--mut);font-size:13px}
 <body><div class="bgfx"><div class="blob b1"></div><div class="blob b2"></div></div>
 <div class="wrap">
 <header><a class="back" href="https://github.com/saiteja12-g">← More projects by Sai Teja</a><br><span class="cat">Deep learning · Path planning</span><h1>CBAGAN-RRT</h1>
-<p id="tag" data-text="A self-attention GAN predicts where a path is likely to be, so RRT samples there instead of everywhere."></p>
+<p id="tag" data-text="A lightweight GAN with convolutional block attention (CBAM) predicts where a path is likely to be, so RRT samples there instead of everywhere."></p>
 <div class="btns"><a class="btn primary" href="https://github.com/saiteja12-g/CBAGAN-RRT">View code on GitHub</a><a class="btn" href="#how">How it works ↓</a></div></header>
 <section><div class="stage"><canvas id="scene" role="img" aria-label="Animated walkthrough of CBAGAN-RRT"></canvas>
 <div class="ctrls"><button class="btn" id="play" aria-pressed="false">❚❚  Pause</button><button class="btn" id="replay">↺  Replay</button></div></div></section>
 <section id="how"><h2>How it works</h2><p class="sub">Steps play automatically. Tap any step to jump to it.</p>
 <div id="pipe"></div><div class="progress"><div id="bar"></div></div><div id="detail"></div></section>
-<section class="reveal"><h2>At a glance</h2><div class="stats"><div class="stat"><b><span data-count="3">3</span></b><span>evaluation metrics: IoU, Dice, FID</span></div><div class="stat"><b><span data-count="2">2</span></b><span>baselines: RRT, RRT*</span></div></div></section>
-<section class="reveal"><h2>Stack</h2><div class="chips"><span class="chip" style="animation-delay:0ms">Python</span><span class="chip" style="animation-delay:60ms">PyTorch</span><span class="chip" style="animation-delay:120ms">GANs (SAGAN)</span><span class="chip" style="animation-delay:180ms">RRT / RRT*</span><span class="chip" style="animation-delay:240ms">NumPy</span></div></section>
+<section class="reveal"><h2>At a glance</h2><div class="stats"><div class="stat"><b><span data-count="3">3</span></b><span>image metrics: IoU, Dice, FID</span></div><div class="stat"><b><span data-count="2">2</span></b><span>baselines: RRT, SAGAN-RRT</span></div><div class="stat"><b><span data-count="3">3</span></b><span>test maps</span></div></div></section>
+<section class="reveal"><h2>Stack</h2><div class="chips"><span class="chip" style="animation-delay:0ms">Python</span><span class="chip" style="animation-delay:60ms">PyTorch</span><span class="chip" style="animation-delay:120ms">GANs</span><span class="chip" style="animation-delay:180ms">CBAM attention</span><span class="chip" style="animation-delay:240ms">RRT / RRT*</span><span class="chip" style="animation-delay:300ms">NumPy</span></div></section>
 <section class="reveal"><h2>Run it</h2><pre>pip install -r requirements.txt
 python train_sagan.py
 python test_sagan.py
 cd pathgan/models/rrt &amp;&amp; python cbagan_rrt.py</pre></section>
 <footer>Built by Sai Teja Gilukara, ML Engineer · <a href="https://github.com/saiteja12-g">github.com/saiteja12-g</a></footer>
 </div>
-<script>const ACCENT="#7aa2ff",ACCENT2="#ffc857";const STEPS=[{"t": "Map in", "d": "The map with start and goal is the input image."}, {"t": "Generator predicts", "d": "A self-attention GAN (SAGAN) outputs a mask of the promising region."}, {"t": "Adversarial training", "d": "A discriminator pushes masks toward realistic paths during training."}, {"t": "Biased sampling", "d": "RRT draws most samples from inside the mask instead of the whole map."}, {"t": "Evaluate", "d": "Masks are scored with IoU, Dice and FID; planning is compared with plain RRT and RRT*."}];</script>
+<script>const ACCENT="#7aa2ff",ACCENT2="#ffc857";const STEPS=[{"t": "Map in", "d": "The map with start and goal is the input image."}, {"t": "Generator predicts", "d": "A residual generator outputs a mask of the promising region for the path."}, {"t": "Adversarial training", "d": "Map and point discriminators built with CBAM attention push masks toward realistic paths during training."}, {"t": "Biased sampling", "d": "RRT draws most samples from inside the mask instead of the whole map."}, {"t": "Evaluate", "d": "In the report, masks score IoU 89.22, Dice 94.16 and FID 62.04 against SAGAN&#x27;s 88.45, 93.50 and 66.47, with 0.88M parameters against 1.24M. On 3 test maps, planning used less time and fewer nodes than RRT and SAGAN-RRT."}];</script>
 <script>const SCENE=(function(){
   const PW=296,PH=320,OX=[16,328],OY=56;
   const OBS=[[70,90,26,230],[150,0,26,232],[226,100,26,220]];
